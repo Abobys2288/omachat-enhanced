@@ -4,7 +4,7 @@
 
 **Tampermonkey-прокачка для терминального чата [OmaChat](https://chat.omachat.workers.dev/).**
 
-[![version](https://img.shields.io/badge/version-1.2.5-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.12-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -43,6 +43,10 @@ OmaChat — минималистичный текстовый терминаль
 | 🙈 | **Игнор-лист** | Скрывает сообщения по нику или слову. |
 | 🏷️ | **Слияние переименований** | После `X is now known as Y` статистика и автодополнение считают их одним человеком. |
 | 🌍 | **Авто-перевод** | У входящих сообщений появляется приглушённая строка `↳ перевод`. |
+| 🔊 | **Озвучка** | Маленький чип ▶ у каждого сообщения читает его вслух встроенным голосом браузера; повторный клик останавливает. |
+| ☺️ | **Эмодзи-пикер** | Кнопка ☺ рядом с SEND открывает сетку из 48 эмодзи; смайлик вставляется в позицию курсора. |
+| 🖼 | **Превью картинок** | У сообщений со ссылкой на png/jpg/gif/webp появляется кнопка «показать картинку»; она грузится по клику через GM_addElement (безопасно для CSP, без referrer). |
+| 🎄 | **Новогодний вайб** | Мигающая гирлянда на шапке и снегопад поверх чата; переключатель в панели, в декабре включено по умолчанию. |
 | 🔄 | **Само-обновление** | `@updateURL` тянет новые версии прямо из этого репозитория; в панели есть `RELOAD FROM GITHUB` для горячей замены на месте (`eval`, а если CSP браузера не даёт — `GM_addElement`), с откатом на перезагрузку страницы. |
 | 📱 | **Мобильная вёрстка** | На узких экранах сайдбар становится выдвижной шторкой (кнопка ☰), и чат занимает всю ширину телефона. |
 

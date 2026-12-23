@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.7
+// @version      1.2.8
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.7";
+  const VERSION = "1.2.8";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -594,6 +594,11 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 .chat{position:relative}
 #oma-jump{position:absolute;right:14px;bottom:62px;z-index:5;display:none;font-size:10px;padding:5px 10px;letter-spacing:.05em}
 #oma-jump.oma-visible{display:block}
+#oma-emoji-btn{height:33px;padding:0 10px;font-size:14px;line-height:1}
+#oma-emoji-pop{position:absolute;right:12px;bottom:56px;z-index:50;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:Canvas;color:CanvasText;border:1px solid currentColor;box-shadow:0 0 18px rgba(0,0,0,.5);max-width:240px}
+#oma-emoji-pop[hidden]{display:none}
+#oma-emoji-pop button{padding:3px;font-size:15px;line-height:1;border:0;background:transparent;color:inherit}
+#oma-emoji-pop button:hover{background:rgba(127,127,127,.25)}
 #oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
 #oma-menu{display:none;position:fixed;top:50px;right:6px;z-index:80;width:34px;height:34px;padding:0;font-size:15px;line-height:1}
 #oma-backdrop{display:none;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}
@@ -1037,6 +1042,58 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     festiveApply();
   }
 
+  /* ========================= ЭМОДЗИ-ПИКЕР =========================== */
+
+  const EMOJIS = [
+    "😀", "😄", "😅", "😂", "🙂", "😉", "😊", "😍",
+    "😎", "🤔", "🤯", "🥳", "😴", "😢", "😭", "😡",
+    "👍", "👎", "👏", "🙏", "🤝", "💪", "🔥", "❤️",
+    "💚", "💙", "💜", "✨", "⭐", "🌟", "🎄", "🎁",
+    "❄️", "⛄", "🚀", "🤖", "👀", "🐱", "🍕", "☕",
+    "🎉", "✅", "❌", "🦆", "🌙", "🧊", "🍪", "🎮",
+  ];
+
+  function setupEmoji() {
+    const composer = document.getElementById("composer");
+    const input = msg();
+    if (!composer || !input || document.getElementById("oma-emoji-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "oma-emoji-btn";
+    btn.type = "button";
+    btn.title = "Эмодзи";
+    btn.textContent = "☺";
+
+    const pop = document.createElement("div");
+    pop.id = "oma-emoji-pop";
+    pop.hidden = true;
+    for (const emoji of EMOJIS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = emoji;
+      b.addEventListener("click", () => {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? start;
+        input.setRangeText(emoji, start, end, "end");
+        input.focus();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      pop.append(b);
+    }
+
+    composer.querySelector("button[type=submit]")?.before(btn);
+    document.querySelector(".chat")?.append(pop);
+
+    btn.addEventListener("click", () => { pop.hidden = !pop.hidden; });
+    document.addEventListener("click", e => {
+      if (pop.hidden) return;
+      if (!pop.contains(e.target) && e.target !== btn) pop.hidden = true;
+    }, { signal });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") pop.hidden = true;
+    }, { signal });
+  }
+
   /* ==================== ОБНОВЛЕНИЕ И ПРИБОРКА ======================== */
 
   // пытается выполнить свежий код на месте: сначала eval, а если CSP его
@@ -1094,7 +1151,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     abort.abort();
     transcriptObserver?.disconnect();
     document.body.classList.remove("oma-side-open");
-    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow"]) document.getElementById(id)?.remove();
+    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow", "oma-emoji-btn", "oma-emoji-pop"]) document.getElementById(id)?.remove();
     document.querySelectorAll(".oma-translation").forEach(el => el.remove());
     document.querySelectorAll(".line.oma-mention, .line.oma-hit, .line.oma-hit-current")
       .forEach(el => el.classList.remove("oma-mention", "oma-hit", "oma-hit-current"));
@@ -1209,5 +1266,6 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   setupJump();
   setupMobile();
   setupFestive();
+  setupEmoji();
   observeTranscript();
 })();

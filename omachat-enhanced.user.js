@@ -1,17 +1,28 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.1
+// @version      1.2.2
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
+// @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
+// @downloadURL  https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
 // @connect      translate.googleapis.com
+// @connect      raw.githubusercontent.com
 // @noframes
 // ==/UserScript==
 
 (() => {
   "use strict";
+
+  const VERSION = "1.2.2";
+  const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
+
+  // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
+  window.__oma?.teardown?.();
+  const abort = new AbortController();
+  const { signal } = abort;
 
   /* ============================ ХРАНИЛИЩЕ ============================ */
 
@@ -158,8 +169,8 @@
     unread = 0;
     renderTitle();
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resetUnread(); });
-  window.addEventListener("focus", resetUnread);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resetUnread(); }, { signal });
+  window.addEventListener("focus", resetUnread, { signal });
 
   /* звук */
   let audioCtx = null;
@@ -293,10 +304,12 @@
     else node.querySelectorAll?.(".line").forEach(l => processLine(l, replay));
   }
 
+  let transcriptObserver = null;
+
   function observeTranscript() {
     const transcript = getTranscript();
     if (!transcript) return;
-    new MutationObserver(mutations => {
+    transcriptObserver = new MutationObserver(mutations => {
       // если в этой пачке была замена содержимого — это перерисовка истории
       const replay = mutations.some(m =>
         [...m.removedNodes].some(n => n.nodeType === 1 && (n.classList?.contains("line") || n.querySelector?.(".line")))
@@ -309,7 +322,8 @@
         }
       }
       for (const m of mutations) for (const node of m.addedNodes) handleNode(node, replay);
-    }).observe(transcript, { childList: true, subtree: true });
+    });
+    transcriptObserver.observe(transcript, { childList: true, subtree: true });
     transcript.querySelectorAll(".line").forEach(l => processLine(l, true));
   }
 
@@ -570,17 +584,32 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 .chat{position:relative}
 #oma-jump{position:absolute;right:14px;bottom:62px;z-index:5;display:none;font-size:10px;padding:5px 10px;letter-spacing:.05em}
 #oma-jump.oma-visible{display:block}
+#oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
+#oma-menu{display:none;position:fixed;top:50px;right:6px;z-index:80;width:34px;height:34px;padding:0;font-size:15px;line-height:1}
+#oma-backdrop{display:none;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}
+@media(max-width:650px){
+  #oma-menu{display:block}
+  .sidebar{position:fixed;top:0;right:0;bottom:0;width:min(72vw,250px);z-index:70;background:Canvas;color:CanvasText;transform:translateX(105%);transition:transform .18s ease;box-shadow:-6px 0 24px rgba(0,0,0,.45)}
+  body.oma-side-open .sidebar{transform:translateX(0)}
+  body.oma-side-open #oma-backdrop{display:block}
+  #oma-body{max-height:none}
+  #transcript{font-size:12px}
+}
 `;
 
   // У сайта строгая CSP (default-src 'nonce-...' 'self'), из-за которой
   // встроенный <style> блокируется. Поэтому сначала пробуем constructed
   // stylesheet (adoptedStyleSheets) — CSP его не проверяет, затем <style>,
   // затем вставку правил в уже разрешённую таблицу стилей сайта через CSSOM.
+  let omaSheet = null;
+  let omaStyleEl = null;
+
   function injectCss(css) {
     try {
       if ("adoptedStyleSheets" in document && typeof CSSStyleSheet === "function") {
         const sheet = new CSSStyleSheet();
         sheet.replaceSync(css);
+        omaSheet = sheet;
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         return;
       }
@@ -589,6 +618,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     try {
       const style = document.createElement("style");
       style.textContent = css;
+      omaStyleEl = style;
       document.head.append(style);
       return;
     } catch {}
@@ -654,6 +684,8 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         </div>
         <button id="oma-load-older" type="button">LOAD OLDER FROM LOG</button>
         <button id="oma-clear-log" type="button">CLEAR LOG</button>
+        <button id="oma-reload" type="button">RELOAD FROM GITHUB</button>
+        <div id="oma-ver">v${VERSION}</div>
       </div>`;
     sidebar.append(panel);
 
@@ -710,6 +742,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     document.getElementById("oma-export-txt").addEventListener("click", () => exportLog("txt"));
     document.getElementById("oma-export-json").addEventListener("click", () => exportLog("json"));
     document.getElementById("oma-load-older").addEventListener("click", loadOlder);
+    document.getElementById("oma-reload").addEventListener("click", reloadScript);
     document.getElementById("oma-clear-log").addEventListener("click", () => {
       if (!confirm("Очистить сохранённый лог чата?")) return;
       log = [];
@@ -820,11 +853,11 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     // черновик
     const draft = load("draft", "");
     if (draft && !input.value) input.value = draft;
-    input.addEventListener("input", () => save("draft", input.value));
+    input.addEventListener("input", () => save("draft", input.value), { signal });
 
     // сохранение отправленного и обновление черновика после отправки
-    composer?.addEventListener("submit", () => { pushSent(input.value.trim()); }, true);
-    composer?.addEventListener("submit", () => setTimeout(() => save("draft", input.value), 0), true);
+    composer?.addEventListener("submit", () => { pushSent(input.value.trim()); }, { capture: true, signal });
+    composer?.addEventListener("submit", () => setTimeout(() => save("draft", input.value), 0), { capture: true, signal });
 
     // Tab: автодополнение ников; ↑/↓: история ввода
     input.addEventListener("keydown", e => {
@@ -836,7 +869,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         if (navigateHistory(1)) e.preventDefault();
       }
     });
-    input.addEventListener("input", () => { ac = null; });
+    input.addEventListener("input", () => { ac = null; }, { signal });
   }
 
   /* ========================= ЦИТИРОВАНИЕ ============================= */
@@ -869,7 +902,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
       const line = e.target.closest(".line");
       if (!line || (!line.classList.contains("message") && !line.classList.contains("action"))) return;
       quoteLine(line);
-    });
+    }, { signal });
   }
 
   /* ======================= ПРЫЖОК К НОВЫМ ============================ */
@@ -891,7 +924,68 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     getTranscript()?.addEventListener("scroll", () => {
       const tr = getTranscript();
       if (tr && nearBottom(tr)) resetNew();
-    });
+    }, { signal });
+  }
+
+  /* ========================= МОБИЛЬНОЕ МЕНЮ ========================= */
+
+  // На узких экранах сайдбар превращается в выдвижную шторку,
+  // чтобы чат занимал всю ширину телефона.
+  function setupMobile() {
+    const menu = document.createElement("button");
+    menu.id = "oma-menu";
+    menu.type = "button";
+    menu.textContent = "☰";
+    menu.title = "Меню";
+    menu.setAttribute("aria-label", "Меню");
+    const backdrop = document.createElement("div");
+    backdrop.id = "oma-backdrop";
+    document.body.append(menu, backdrop);
+    menu.addEventListener("click", () => document.body.classList.toggle("oma-side-open"));
+    backdrop.addEventListener("click", () => document.body.classList.remove("oma-side-open"));
+  }
+
+  /* ==================== ОБНОВЛЕНИЕ И ПРИБОРКА ======================== */
+
+  async function reloadScript() {
+    const btn = document.getElementById("oma-reload");
+    if (btn) { btn.disabled = true; btn.textContent = "LOADING…"; }
+    try {
+      const source = await new Promise((resolve, reject) => {
+        GM_xmlhttpRequest({
+          method: "GET",
+          url: `${SCRIPT_URL}?t=${Date.now()}`,
+          timeout: 15000,
+          onload: res => res.status === 200 ? resolve(res.responseText) : reject(new Error(`HTTP ${res.status}`)),
+          onerror: () => reject(new Error("network error")),
+          ontimeout: () => reject(new Error("timeout")),
+        });
+      });
+      const remote = (source.match(/@version\s+([\w.-]+)/) || [])[1] || "?";
+      if (remote === VERSION && !confirm(`Версия ${VERSION} уже установлена. Перезагрузить всё равно?`)) {
+        if (btn) { btn.disabled = false; btn.textContent = "RELOAD FROM GITHUB"; }
+        return;
+      }
+      teardown();
+      eval(source); // eslint-disable-line no-eval
+    } catch (err) {
+      alert(`Не удалось обновить скрипт: ${err.message}`);
+      const b = document.getElementById("oma-reload");
+      if (b) { b.disabled = false; b.textContent = "RELOAD FROM GITHUB"; }
+    }
+  }
+
+  function teardown() {
+    abort.abort();
+    transcriptObserver?.disconnect();
+    document.body.classList.remove("oma-side-open");
+    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump"]) document.getElementById(id)?.remove();
+    document.querySelectorAll(".oma-translation").forEach(el => el.remove());
+    document.querySelectorAll(".line.oma-mention, .line.oma-hit, .line.oma-hit-current")
+      .forEach(el => el.classList.remove("oma-mention", "oma-hit", "oma-hit-current"));
+    if (omaSheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets].filter(s => s !== omaSheet);
+    omaStyleEl?.remove();
+    if (window.__oma?.teardown === teardown) delete window.__oma;
   }
 
   /* ===================== АРХИВ ИЗ СОХРАНЁННОГО ЛОГА ================== */
@@ -986,9 +1080,11 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
       if (body?.hidden) document.getElementById("oma-toggle")?.click();
       document.getElementById("oma-search")?.focus();
     }
-  });
+  }, { signal });
 
   /* ============================== СТАРТ ============================== */
+
+  window.__oma = { version: VERSION, teardown };
 
   injectStyles();
   applyTheme(cfg.theme);
@@ -996,5 +1092,6 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   setupComposer();
   setupQuote();
   setupJump();
+  setupMobile();
   observeTranscript();
 })();

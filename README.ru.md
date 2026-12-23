@@ -4,7 +4,7 @@
 
 **Tampermonkey-прокачка для терминального чата [OmaChat](https://chat.omachat.workers.dev/).**
 
-[![version](https://img.shields.io/badge/version-1.2.1-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.2-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -43,6 +43,8 @@ OmaChat — минималистичный текстовый терминаль
 | 🙈 | **Игнор-лист** | Скрывает сообщения по нику или слову. |
 | 🏷️ | **Слияние переименований** | После `X is now known as Y` статистика и автодополнение считают их одним человеком. |
 | 🌍 | **Авто-перевод** | У входящих сообщений появляется приглушённая строка `↳ перевод`. |
+| 🔄 | **Само-обновление** | `@updateURL` тянет новые версии прямо из этого репозитория; в панели есть `RELOAD FROM GITHUB` для горячей замены скрипта без F5. |
+| 📱 | **Мобильная вёрстка** | На узких экранах сайдбар становится выдвижной шторкой (кнопка ☰), и чат занимает всю ширину телефона. |
 
 ## ⌨️ Горячие клавиши
 

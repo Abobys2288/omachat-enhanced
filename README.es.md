@@ -4,6 +4,11 @@
 
 **Un potenciador de Tampermonkey para el chat de terminal [OmaChat](https://chat.omachat.workers.dev/).**
 
+[![version](https://img.shields.io/badge/version-1.2.13-brightgreen?style=flat-square)](#)
+[![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
+[![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
+
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português](README.pt.md) · [中文](README.zh.md)
 
 </div>

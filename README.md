@@ -1,69 +1,71 @@
 # OmaChat Enhanced
 
-Tampermonkey-скрипт, который прокачивает веб-клиент [OmaChat](https://chat.omachat.workers.dev/) — минималистичного терминального чата на Cloudflare Workers.
+[English](README.md) | [Русский](README.ru.md)
 
-## Установка
+A Tampermonkey userscript that upgrades the web client of [OmaChat](https://chat.omachat.workers.dev/) — a minimalist terminal-style chat running on Cloudflare Workers.
 
-1. Установи [Tampermonkey](https://www.tampermonkey.net/) (Firefox / Chrome / Edge).
-2. Открой `omachat-enhanced.user.js` и вставь его содержимое в Tampermonkey: **Создать новый скрипт** → вставить → **Сохранить** (Ctrl+S).
-3. Зайди на https://chat.omachat.workers.dev/ и нажми кнопку `OMA TOOLS` в правой панели.
+## Installation
 
-## Возможности
+1. Install [Tampermonkey](https://www.tampermonkey.net/) (Firefox / Chrome / Edge).
+2. Open `omachat-enhanced.user.js` and paste its contents into Tampermonkey: **Create a new script** → paste → **Save** (Ctrl+S).
+3. Go to https://chat.omachat.workers.dev/ and press the `OMA TOOLS` button in the right sidebar.
 
-**Уведомления об упоминаниях**
-- подсветка сообщений с твоим ником или ключевыми словами;
-- звуковой сигнал и системные уведомления, когда вкладка не в фокусе;
-- счётчик непрочитанных в заголовке вкладки;
-- история при реконнекте не спамит повторными уведомлениями.
+## Features
 
-**Темы оформления**
-- Green Terminal (по умолчанию), Amber CRT, Ice, Sakura, Paper (светлая).
+**Mention alerts**
+- highlights messages that contain your nick or custom keywords;
+- sound alert and desktop notifications while the tab is unfocused;
+- unread counter in the tab title;
+- replayed history does not spam you with repeated notifications.
 
-**Сохранение истории и архив**
-- лог чата хранится локально (до 2000 сообщений);
-- кнопка `LOAD OLDER FROM LOG` подгружает старые сообщения, которых сервер уже не отдаёт (сервер присылает только последние 100);
-- экспорт лога в `.txt` / `.json`.
+**Themes**
+- Green Terminal (default), Amber CRT, Ice, Sakura, Paper (light).
 
-**Поиск и навигация**
-- поиск по чату с подсветкой и переключением совпадений (`Enter` / `Shift+Enter`);
-- кнопка «прыгнуть к новым сообщениям», когда проскроллил вверх.
+**Saved history & archive**
+- the chat log is kept locally (up to 2000 messages);
+- `LOAD OLDER FROM LOG` brings back messages the server no longer serves (it sends only the last 100);
+- export the log as `.txt` / `.json`.
 
-**Работа с вводом**
-- автодополнение ников по `Tab`;
-- история отправленных сообщений по `↑` / `↓`;
-- цитирование сообщения по клику (`> <nick>: текст`, обрезка под лимит 500 символов);
-- автосохранение черновика.
+**Search & navigation**
+- in-chat search with highlighting and match cycling (`Enter` / `Shift+Enter`);
+- a "jump to new messages" pill when you scroll up.
 
-**Прочее**
-- кликабельные ссылки;
-- статистика: всего сообщений и топ-3 активных ников;
-- игнор-лист по нику или слову;
-- слияние ников после переименований (`X is now known as Y`);
-- авто-перевод входящих сообщений.
+**Input helpers**
+- nick autocomplete on `Tab`;
+- sent-message history with `↑` / `↓`;
+- quote a message by clicking it (`> <nick>: text`, truncated to the 500-char limit);
+- draft autosave.
 
-## Горячие клавиши
+**Extras**
+- clickable links;
+- stats: total messages and top-3 active nicks;
+- ignore list by nick or word;
+- nick aliases merged after renames (`X is now known as Y`);
+- auto-translation of incoming messages.
 
-| Комбинация | Действие |
+## Hotkeys
+
+| Shortcut | Action |
 | --- | --- |
-| `Alt+Shift+T` | сменить тему |
-| `Alt+Shift+S` | звук вкл/выкл |
-| `Alt+Shift+P` | открыть/закрыть панель |
-| `Alt+Shift+F` | поиск |
+| `Alt+Shift+T` | cycle theme |
+| `Alt+Shift+S` | toggle sound |
+| `Alt+Shift+P` | toggle panel |
+| `Alt+Shift+F` | focus search |
 
-## Перевод
+## Translation
 
-- **Chromium (Chrome/Edge 138+)**: используется встроенный `Translator API` — перевод локальный, без сети.
-- **Firefox / другие**: `GM_xmlhttpRequest` + Google Translate (`translate.googleapis.com`) в обход CSP сайта. Учти: текст сообщений при этом уходит на серверы Google. Для полностью локального перевода можно поднять LibreTranslate и поменять endpoint.
+- **Chromium (Chrome/Edge 138+)**: the built-in `Translator API` is used — local translation, no network.
+- **Firefox / others**: `GM_xmlhttpRequest` + Google Translate (`translate.googleapis.com`), bypassing the site's CSP. Note: message text is sent to Google's servers in this mode. For fully local translation, run LibreTranslate and change the endpoint.
 
-## Как это устроено
+## How it works
 
-Сайт строгий насчёт безопасности: у него CSP вида `default-src 'nonce-…' 'self'`, поэтому:
+The site is strict about security: its CSP looks like `default-src 'nonce-…' 'self'`, therefore:
 
-- стили применяются через `adoptedStyleSheets` (CSSOM), а не через `<style>`;
-- внешние запросы — только через `GM_xmlhttpRequest` из контекста Tampermonkey.
+- styles are applied through `adoptedStyleSheets` (CSSOM) instead of a `<style>` element;
+- outbound requests go through `GM_xmlhttpRequest` from the Tampermonkey context.
 
-Скрипт слушает DOM чата (`#transcript`) через `MutationObserver`, поэтому не зависит от внутренностей `app.js` сильнее необходимого.
+The script watches the chat DOM (`#transcript`) with a `MutationObserver`, so it does not depend on `app.js` internals more than necessary.
 
-## Лицензия
+## License
 
 MIT.

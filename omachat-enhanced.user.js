@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.5
+// @version      1.2.6
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.5";
+  const VERSION = "1.2.6";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -467,10 +467,14 @@
     });
 
     if (!out || out.toLowerCase() === text.toLowerCase()) return;
+    const transcript = getTranscript();
+    const wasNearBottom = transcript ? nearBottom(transcript) : false;
     const div = document.createElement("div");
     div.className = "oma-translation";
     div.textContent = `↳ ${out}`;
     line.after(div);
+    // перевод увеличил высоту чата — если читатель был внизу, прижимаем скролл обратно
+    if (wasNearBottom && transcript) transcript.scrollTop = transcript.scrollHeight;
   }
 
   /* ============================== ТЕМЫ =============================== */

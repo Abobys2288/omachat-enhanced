@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.9
+// @version      1.2.10
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.9";
+  const VERSION = "1.2.10";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -600,7 +600,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 #oma-emoji-pop[hidden]{display:none}
 #oma-emoji-pop button{padding:3px;font-size:15px;line-height:1;border:0;background:transparent;color:inherit}
 #oma-emoji-pop button:hover{background:rgba(127,127,127,.25)}
-.oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:0;background:transparent;color:inherit;opacity:.25;font-size:10px;line-height:1;padding:2px 4px;cursor:pointer}
+.oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:0;background:transparent;color:inherit;opacity:.4;font-size:11px;line-height:1;padding:2px 4px;cursor:pointer}
 .oma-speak:hover{opacity:1;background:transparent}
 .oma-speak.oma-speaking{opacity:1;color:#ffd75e}
 #oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
@@ -961,6 +961,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     if (!transcript) return;
     transcript.addEventListener("click", e => {
       if (e.target.closest("a")) return;               // клик по ссылке
+      if (e.target.closest("button")) return;          // клик по кнопкам (озвучка и т.п.)
       const sel = window.getSelection();
       if (sel && !sel.isCollapsed) return;             // выделение текста
       const line = e.target.closest(".line");
@@ -1050,7 +1051,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 
   // кнопка-иконка ▶ у каждого сообщения: читает текст встроенным голосом
   function addSpeakButton(line, nick, text) {
-    if (!("speechSynthesis" in window) || !text.trim()) return;
+    if (!text.trim()) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "oma-speak";
@@ -1066,6 +1067,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     };
 
     btn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) { alert("В этом браузере нет speechSynthesis"); return; }
       const synth = window.speechSynthesis;
       if (utterance) { synth.cancel(); reset(); return; }
       synth.cancel();

@@ -4,7 +4,7 @@
 
 **Tampermonkey-прокачка для терминального чата [OmaChat](https://chat.omachat.workers.dev/).**
 
-[![version](https://img.shields.io/badge/version-1.2.4-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.5-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -36,7 +36,7 @@ OmaChat — минималистичный текстовый терминаль
 | 💾 | **Сохранённая история** | Каждое сообщение хранится локально (до 2000). Сервер отдаёт только последние 100, так что `LOAD OLDER FROM LOG` возвращает остальное в чат. Экспорт в `.txt` / `.json`. |
 | 🔎 | **Поиск** | Поиск по чату с подсветкой и переключением совпадений (`Enter` / `Shift+Enter`). |
 | ⬇️ | **Прыжок к новым** | Пилюля `↓ N NEW` появляется, когда ты проскроллил вверх, а сообщения продолжают приходить. |
-| ⌨️ | **Удобства ввода** | `Tab` дополняет ники, `↑`/`↓` листают отправленное, черновик переживает перезагрузку. |
+| ⌨️ | **Удобства ввода** | `Tab` дополняет ники, `↑`/`↓` листают отправленное, черновик переживает перезагрузку, а сохранённый ник автоматически применяется после подключения. |
 | 💬 | **Цитирование** | Клик по сообщению вставляет цитату: `> <nick>: текст`, автоматически обрезанную под лимит 500 символов. |
 | 🔗 | **Кликабельные ссылки** | URL в сообщениях становятся настоящими ссылками. |
 | 📊 | **Статистика** | Всего сообщений и топ-3 самых активных ников, живьём. |

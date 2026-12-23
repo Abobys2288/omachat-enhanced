@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.4
+// @version      1.2.5
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.4";
+  const VERSION = "1.2.5";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -32,6 +32,7 @@
   const DEFAULTS = {
     theme: "green", sound: true, notify: false, keywords: "", ignore: "",
     autoTranslate: false, targetLang: (navigator.language || "en").split("-")[0],
+    autoNick: "",
   };
 
   const load = (key, fallback) => {
@@ -673,6 +674,9 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         <label class="oma-field">TRANSLATE TO
           <input id="oma-target-lang" type="text" placeholder="en" maxlength="5">
         </label>
+        <label class="oma-field">AUTO NICK
+          <input id="oma-auto-nick" type="text" placeholder="nick (empty = off)">
+        </label>
         <label class="oma-field">KEYWORDS
           <input id="oma-keywords" type="text" placeholder="nick, word, ...">
         </label>
@@ -741,6 +745,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
       }
     });
     document.getElementById("oma-target-lang").addEventListener("input", e => { cfg.targetLang = e.target.value; persistCfg(); });
+    document.getElementById("oma-auto-nick").addEventListener("input", e => { cfg.autoNick = e.target.value; persistCfg(); });
 
     /* лог */
     document.getElementById("oma-export-txt").addEventListener("click", () => exportLog("txt"));
@@ -772,6 +777,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     set("oma-ignore", "value", cfg.ignore);
     set("oma-translate", "checked", !!cfg.autoTranslate);
     set("oma-target-lang", "value", cfg.targetLang);
+    set("oma-auto-nick", "value", cfg.autoNick);
   }
 
   /* ===================== КОМПОЗЕР: ЧЕРНОВИК, ИСТОРИЯ, TAB ============ */
@@ -849,6 +855,29 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     return true;
   }
 
+  let autoNickSending = false;
+
+  // авто-ник: после подключения отправляет /nick <ник> через форму ввода
+  function applyAutoNick() {
+    if (!cfg.autoNick.trim()) return;
+    const status = document.getElementById("status");
+    let tries = 0;
+    const timer = setInterval(() => {
+      const input = msg();
+      if (status?.textContent !== "CONNECTED" || !input) {
+        if (++tries > 120) clearInterval(timer);
+        return;
+      }
+      clearInterval(timer);
+      const draft = input.value;
+      autoNickSending = true;
+      input.value = `/nick ${cfg.autoNick.trim()}`;
+      document.getElementById("composer")?.requestSubmit();
+      autoNickSending = false;
+      input.value = draft;
+    }, 500);
+  }
+
   function setupComposer() {
     const input = msg();
     const composer = document.getElementById("composer");
@@ -860,7 +889,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     input.addEventListener("input", () => save("draft", input.value), { signal });
 
     // сохранение отправленного и обновление черновика после отправки
-    composer?.addEventListener("submit", () => { pushSent(input.value.trim()); }, { capture: true, signal });
+    composer?.addEventListener("submit", () => { if (!autoNickSending) pushSent(input.value.trim()); }, { capture: true, signal });
     composer?.addEventListener("submit", () => setTimeout(() => save("draft", input.value), 0), { capture: true, signal });
 
     // Tab: автодополнение ников; ↑/↓: история ввода
@@ -874,6 +903,8 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
       }
     });
     input.addEventListener("input", () => { ac = null; }, { signal });
+
+    applyAutoNick();
   }
 
   /* ========================= ЦИТИРОВАНИЕ ============================= */

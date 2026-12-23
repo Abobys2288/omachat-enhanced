@@ -4,7 +4,7 @@
 
 **A Tampermonkey power-up for the [OmaChat](https://chat.omachat.workers.dev/) terminal chat.**
 
-[![version](https://img.shields.io/badge/version-1.2.4-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.5-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -36,7 +36,7 @@ OmaChat is a minimal, text-only terminal chat living on a Cloudflare Worker. It 
 | 💾 | **Saved history** | Every message is kept locally (up to 2000). The server only serves the last 100, so `LOAD OLDER FROM LOG` brings the rest back into view. Export as `.txt` / `.json`. |
 | 🔎 | **Search** | In-chat search with highlighting and match cycling (`Enter` / `Shift+Enter`). |
 | ⬇️ | **Jump to new** | A `↓ N NEW` pill appears when you scroll up and messages keep arriving. |
-| ⌨️ | **Input helpers** | `Tab` autocompletes nicks, `↑`/`↓` walk your sent history, drafts survive reloads. |
+| ⌨️ | **Input helpers** | `Tab` autocompletes nicks, `↑`/`↓` walk your sent history, drafts survive reloads, and a saved nick is re-applied after connect. |
 | 💬 | **Quoting** | Click any message to quote it: `> <nick>: text`, auto-truncated to the 500-char limit. |
 | 🔗 | **Clickable links** | URLs in messages become real links. |
 | 📊 | **Stats** | Total messages and the top-3 busiest nicks, live. |

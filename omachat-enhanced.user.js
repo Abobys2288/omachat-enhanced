@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.10
+// @version      1.2.11
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.10";
+  const VERSION = "1.2.11";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -600,9 +600,9 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 #oma-emoji-pop[hidden]{display:none}
 #oma-emoji-pop button{padding:3px;font-size:15px;line-height:1;border:0;background:transparent;color:inherit}
 #oma-emoji-pop button:hover{background:rgba(127,127,127,.25)}
-.oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:0;background:transparent;color:inherit;opacity:.4;font-size:11px;line-height:1;padding:2px 4px;cursor:pointer}
-.oma-speak:hover{opacity:1;background:transparent}
-.oma-speak.oma-speaking{opacity:1;color:#ffd75e}
+.oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:1px solid currentColor;border-radius:3px;background:transparent;color:inherit;opacity:.6;font-size:11px;line-height:1;padding:3px 6px;cursor:pointer}
+.oma-speak:hover{opacity:1;background:rgba(127,127,127,.15)}
+.oma-speak.oma-speaking{opacity:1;color:#ffd75e;border-color:#ffd75e}
 #oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
 #oma-menu{display:none;position:fixed;top:50px;right:6px;z-index:80;width:34px;height:34px;padding:0;font-size:15px;line-height:1}
 #oma-backdrop{display:none;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}

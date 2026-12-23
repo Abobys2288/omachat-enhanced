@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.2
+// @version      1.2.3
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
 // @downloadURL  https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
+// @grant        GM_addElement
 // @connect      translate.googleapis.com
 // @connect      raw.githubusercontent.com
 // @noframes
@@ -16,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.2";
+  const VERSION = "1.2.3";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -947,10 +948,27 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 
   /* ==================== ОБНОВЛЕНИЕ И ПРИБОРКА ======================== */
 
+  // пытается выполнить свежий код на месте: сначала eval, а если CSP его
+  // режет (Firefox применяет CSP страницы даже в песочнице TM) — GM_addElement
+  function applySource(source) {
+    try {
+      eval(source); // eslint-disable-line no-eval
+      return "eval";
+    } catch (err) {
+      if (!/eval|CSP|unsafe|Content Security/i.test(String(err.message))) throw err;
+    }
+    if (typeof GM_addElement === "function") {
+      GM_addElement("script", { textContent: source });
+      return "gm";
+    }
+    return null;
+  }
+
   async function reloadScript() {
     const btn = document.getElementById("oma-reload");
     if (btn) { btn.disabled = true; btn.textContent = "LOADING…"; }
     try {
+      if (typeof GM_xmlhttpRequest !== "function") throw new Error("нет доступа к сети из этого контекста");
       const source = await new Promise((resolve, reject) => {
         GM_xmlhttpRequest({
           method: "GET",
@@ -967,7 +985,9 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         return;
       }
       teardown();
-      eval(source); // eslint-disable-line no-eval
+      if (!applySource(source) && confirm("Браузер не дал применить обновление на лету (CSP). Перезагрузить страницу?")) {
+        location.reload();
+      }
     } catch (err) {
       alert(`Не удалось обновить скрипт: ${err.message}`);
       const b = document.getElementById("oma-reload");

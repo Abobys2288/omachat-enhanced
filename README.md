@@ -4,7 +4,7 @@
 
 **A Tampermonkey power-up for the [OmaChat](https://chat.omachat.workers.dev/) terminal chat.**
 
-[![version](https://img.shields.io/badge/version-1.2.2-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.3-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -43,7 +43,7 @@ OmaChat is a minimal, text-only terminal chat living on a Cloudflare Worker. It 
 | 🙈 | **Ignore list** | Hide messages by nick or word. |
 | 🏷️ | **Rename merging** | After `X is now known as Y`, stats and autocomplete treat them as one person. |
 | 🌍 | **Auto-translation** | Incoming messages get a dim `↳ translation` line underneath. |
-| 🔄 | **Self-updating** | `@updateURL` pulls new builds straight from this repo; the panel also has `RELOAD FROM GITHUB` to hot-swap the script in place, no F5 needed. |
+| 🔄 | **Self-updating** | `@updateURL` pulls new builds straight from this repo; the panel also has `RELOAD FROM GITHUB` to try a hot-swap in place (`eval`, then `GM_addElement` if the browser CSP blocks it), falling back to a page reload. |
 | 📱 | **Mobile layout** | On narrow screens the sidebar becomes a slide-over drawer (☰ button), so the chat gets the full phone width. |
 
 ## ⌨️ Hotkeys

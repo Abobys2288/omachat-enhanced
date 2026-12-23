@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.8
+// @version      1.2.9
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.8";
+  const VERSION = "1.2.9";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -284,6 +284,7 @@
 
     linkify(line.querySelector(".text"), text);
     maybeTranslate(line, nick, text).catch(() => {});
+    if (kind !== "notice") addSpeakButton(line, nick, text);
 
     if (!replay) {
       const tr = getTranscript();
@@ -599,6 +600,9 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 #oma-emoji-pop[hidden]{display:none}
 #oma-emoji-pop button{padding:3px;font-size:15px;line-height:1;border:0;background:transparent;color:inherit}
 #oma-emoji-pop button:hover{background:rgba(127,127,127,.25)}
+.oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:0;background:transparent;color:inherit;opacity:.25;font-size:10px;line-height:1;padding:2px 4px;cursor:pointer}
+.oma-speak:hover{opacity:1;background:transparent}
+.oma-speak.oma-speaking{opacity:1;color:#ffd75e}
 #oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
 #oma-menu{display:none;position:fixed;top:50px;right:6px;z-index:80;width:34px;height:34px;padding:0;font-size:15px;line-height:1}
 #oma-backdrop{display:none;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}
@@ -1042,6 +1046,40 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     festiveApply();
   }
 
+  /* ===================== ОЗВУЧКА СООБЩЕНИЙ (TTS) ===================== */
+
+  // кнопка-иконка ▶ у каждого сообщения: читает текст встроенным голосом
+  function addSpeakButton(line, nick, text) {
+    if (!("speechSynthesis" in window) || !text.trim()) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "oma-speak";
+    btn.title = "Озвучить";
+    btn.setAttribute("aria-label", "Озвучить сообщение");
+    btn.textContent = "▶";
+
+    let utterance = null;
+    const reset = () => {
+      utterance = null;
+      btn.textContent = "▶";
+      btn.classList.remove("oma-speaking");
+    };
+
+    btn.addEventListener("click", () => {
+      const synth = window.speechSynthesis;
+      if (utterance) { synth.cancel(); reset(); return; }
+      synth.cancel();
+      utterance = new SpeechSynthesisUtterance(nick ? `${nick}: ${text}` : text);
+      utterance.lang = /[а-яё]/i.test(text) ? "ru-RU" : "en-US";
+      utterance.onend = reset;
+      utterance.onerror = reset;
+      btn.textContent = "⏸";
+      btn.classList.add("oma-speaking");
+      synth.speak(utterance);
+    });
+    line.append(btn);
+  }
+
   /* ========================= ЭМОДЗИ-ПИКЕР =========================== */
 
   const EMOJIS = [
@@ -1149,9 +1187,11 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 
   function teardown() {
     abort.abort();
+    try { window.speechSynthesis?.cancel(); } catch {}
     transcriptObserver?.disconnect();
     document.body.classList.remove("oma-side-open");
     for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow", "oma-emoji-btn", "oma-emoji-pop"]) document.getElementById(id)?.remove();
+    document.querySelectorAll(".oma-speak").forEach(el => el.remove());
     document.querySelectorAll(".oma-translation").forEach(el => el.remove());
     document.querySelectorAll(".line.oma-mention, .line.oma-hit, .line.oma-hit-current")
       .forEach(el => el.classList.remove("oma-mention", "oma-hit", "oma-hit-current"));

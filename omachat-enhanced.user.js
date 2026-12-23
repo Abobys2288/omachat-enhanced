@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.11
+// @version      1.2.12
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.11";
+  const VERSION = "1.2.12";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -285,6 +285,7 @@
     linkify(line.querySelector(".text"), text);
     maybeTranslate(line, nick, text).catch(() => {});
     if (kind !== "notice") addSpeakButton(line, nick, text);
+    if (kind !== "notice") showImagePreview(line, text);
 
     if (!replay) {
       const tr = getTranscript();
@@ -603,6 +604,10 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
 .oma-speak{margin-left:auto;flex:none;align-self:flex-start;border:1px solid currentColor;border-radius:3px;background:transparent;color:inherit;opacity:.6;font-size:11px;line-height:1;padding:3px 6px;cursor:pointer}
 .oma-speak:hover{opacity:1;background:rgba(127,127,127,.15)}
 .oma-speak.oma-speaking{opacity:1;color:#ffd75e;border-color:#ffd75e}
+.oma-img{margin:2px 0 6px 20px}
+.oma-img img{display:block;max-width:min(100%,360px);max-height:220px;border:1px solid rgba(127,127,127,.4);border-radius:3px}
+.oma-img-btn{font-size:9px;padding:2px 6px;opacity:.6}
+.oma-img-btn:hover{opacity:1}
 #oma-ver{font-size:9px;opacity:.5;text-align:center;letter-spacing:.08em}
 #oma-menu{display:none;position:fixed;top:50px;right:6px;z-index:80;width:34px;height:34px;padding:0;font-size:15px;line-height:1}
 #oma-backdrop{display:none;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}
@@ -1082,6 +1087,41 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     line.append(btn);
   }
 
+  /* ===================== ПРЕВЬЮ КАРТИНОК ПО ССЫЛКЕ =================== */
+
+  // Сервер принимает только текст, а CSP сайта режет внешние картинки.
+  // Поэтому: ссылку на png/jpg/gif/webp превращаем в кнопку «показать»,
+  // а картинку вставляем через GM_addElement (он обходит CSP) по клику.
+  const IMG_URL = /(https?:\/\/[^\s<>"'`]+\.(?:png|jpe?g|gif|webp)(?:\?[^\s<>"'`]*)?)/i;
+
+  function showImagePreview(line, text) {
+    const m = text.match(IMG_URL);
+    if (!m) return;
+    const wrap = document.createElement("div");
+    wrap.className = "oma-img";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "oma-img-btn";
+    btn.textContent = "🖼 показать картинку";
+    btn.addEventListener("click", () => {
+      btn.remove();
+      const src = m[1];
+      if (typeof GM_addElement === "function") {
+        try {
+          GM_addElement(wrap, "img", { src, loading: "lazy", referrerpolicy: "no-referrer" });
+          return;
+        } catch {}
+      }
+      const img = document.createElement("img");
+      img.src = src;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      wrap.append(img);
+    });
+    wrap.append(btn);
+    line.after(wrap);
+  }
+
   /* ========================= ЭМОДЗИ-ПИКЕР =========================== */
 
   const EMOJIS = [
@@ -1194,6 +1234,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     document.body.classList.remove("oma-side-open");
     for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow", "oma-emoji-btn", "oma-emoji-pop"]) document.getElementById(id)?.remove();
     document.querySelectorAll(".oma-speak").forEach(el => el.remove());
+    document.querySelectorAll(".oma-img").forEach(el => el.remove());
     document.querySelectorAll(".oma-translation").forEach(el => el.remove());
     document.querySelectorAll(".line.oma-mention, .line.oma-hit, .line.oma-hit-current")
       .forEach(el => el.classList.remove("oma-mention", "oma-hit", "oma-hit-current"));

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.6
+// @version      1.2.7
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,7 +17,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.6";
+  const VERSION = "1.2.7";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -33,6 +33,7 @@
     theme: "green", sound: true, notify: false, keywords: "", ignore: "",
     autoTranslate: false, targetLang: (navigator.language || "en").split("-")[0],
     autoNick: "",
+    festive: new Date().getMonth() === 11,
   };
 
   const load = (key, fallback) => {
@@ -604,6 +605,14 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   #oma-body{max-height:none}
   #transcript{font-size:12px}
 }
+.topbar{position:relative}
+#oma-garland{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:space-evenly;pointer-events:none;z-index:2}
+#oma-garland span{width:4px;height:4px;border-radius:50%;background:hsl(var(--hue) 90% 60%);box-shadow:0 0 6px hsl(var(--hue) 90% 60%);animation:oma-blink 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * -0.13s)}
+@keyframes oma-blink{0%,100%{opacity:.25}50%{opacity:1}}
+#oma-snow{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#oma-snow span{position:absolute;top:-5vh;color:#cfe8ff;animation-name:oma-fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes oma-fall{from{transform:translateY(-5vh) rotate(0deg)}to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#oma-snow span,#oma-garland span{animation:none}}
 `;
 
   // У сайта строгая CSP (default-src 'nonce-...' 'self'), из-за которой
@@ -690,6 +699,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         <div class="oma-field">STATS
           <div id="oma-stats" class="oma-stats"></div>
         </div>
+        <label class="oma-check"><input type="checkbox" id="oma-festive"> NEW YEAR VIBE</label>
         <div class="oma-row">
           <button id="oma-export-txt" type="button">LOG .TXT</button>
           <button id="oma-export-json" type="button">LOG .JSON</button>
@@ -750,6 +760,11 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     });
     document.getElementById("oma-target-lang").addEventListener("input", e => { cfg.targetLang = e.target.value; persistCfg(); });
     document.getElementById("oma-auto-nick").addEventListener("input", e => { cfg.autoNick = e.target.value; persistCfg(); });
+    document.getElementById("oma-festive").addEventListener("change", e => {
+      cfg.festive = e.target.checked;
+      persistCfg();
+      festiveApply();
+    });
 
     /* лог */
     document.getElementById("oma-export-txt").addEventListener("click", () => exportLog("txt"));
@@ -782,6 +797,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     set("oma-translate", "checked", !!cfg.autoTranslate);
     set("oma-target-lang", "value", cfg.targetLang);
     set("oma-auto-nick", "value", cfg.autoNick);
+    set("oma-festive", "checked", !!cfg.festive);
   }
 
   /* ===================== КОМПОЗЕР: ЧЕРНОВИК, ИСТОРИЯ, TAB ============ */
@@ -984,6 +1000,43 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     backdrop.addEventListener("click", () => document.body.classList.remove("oma-side-open"));
   }
 
+  /* ========================= НОВОГОДНИЙ ВАЙБ ======================== */
+
+  let festiveApply = () => {};
+
+  function setupFestive() {
+    const garland = document.createElement("div");
+    garland.id = "oma-garland";
+    for (let i = 0; i < 24; i++) {
+      const bulb = document.createElement("span");
+      bulb.style.setProperty("--i", i);
+      bulb.style.setProperty("--hue", `${(i * 47) % 360}`);
+      garland.append(bulb);
+    }
+    document.querySelector(".topbar")?.append(garland);
+
+    const snow = document.createElement("div");
+    snow.id = "oma-snow";
+    snow.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 36; i++) {
+      const flake = document.createElement("span");
+      flake.textContent = ["❄", "❅", "❆"][i % 3];
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${8 + Math.random() * 8}px`;
+      flake.style.opacity = String(0.25 + Math.random() * 0.5);
+      flake.style.animationDuration = `${6 + Math.random() * 8}s`;
+      flake.style.animationDelay = `${-Math.random() * 10}s`;
+      snow.append(flake);
+    }
+    document.body.append(snow);
+
+    festiveApply = () => {
+      garland.style.display = cfg.festive ? "" : "none";
+      snow.style.display = cfg.festive ? "" : "none";
+    };
+    festiveApply();
+  }
+
   /* ==================== ОБНОВЛЕНИЕ И ПРИБОРКА ======================== */
 
   // пытается выполнить свежий код на месте: сначала eval, а если CSP его
@@ -1041,7 +1094,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     abort.abort();
     transcriptObserver?.disconnect();
     document.body.classList.remove("oma-side-open");
-    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump"]) document.getElementById(id)?.remove();
+    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow"]) document.getElementById(id)?.remove();
     document.querySelectorAll(".oma-translation").forEach(el => el.remove());
     document.querySelectorAll(".line.oma-mention, .line.oma-hit, .line.oma-hit-current")
       .forEach(el => el.classList.remove("oma-mention", "oma-hit", "oma-hit-current"));
@@ -1155,5 +1208,6 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   setupQuote();
   setupJump();
   setupMobile();
+  setupFestive();
   observeTranscript();
 })();

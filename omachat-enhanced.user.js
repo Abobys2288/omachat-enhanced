@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.3
+// @version      1.2.4
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @match        *://chat.omachat.workers.dev/*
 // @updateURL    https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js
@@ -17,13 +17,15 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.3";
+  const VERSION = "1.2.4";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
   window.__oma?.teardown?.();
   const abort = new AbortController();
   const { signal } = abort;
+  // в "горячем" экземпляре (вставлен в контекст страницы) GM-функций нет
+  const gmRequest = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest : null;
 
   /* ============================ ХРАНИЛИЩЕ ============================ */
 
@@ -279,7 +281,7 @@
     if (fresh && kind === "notice") noteRename(text);
 
     linkify(line.querySelector(".text"), text);
-    maybeTranslate(line, nick, text);
+    maybeTranslate(line, nick, text).catch(() => {});
 
     if (!replay) {
       const tr = getTranscript();
@@ -412,7 +414,8 @@
 
   function gmFetchJson(url) {
     return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({
+      if (!gmRequest) { reject(new Error("GM_xmlhttpRequest недоступен")); return; }
+      gmRequest({
         method: "GET",
         url,
         timeout: 10000,
@@ -686,7 +689,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
         <button id="oma-load-older" type="button">LOAD OLDER FROM LOG</button>
         <button id="oma-clear-log" type="button">CLEAR LOG</button>
         <button id="oma-reload" type="button">RELOAD FROM GITHUB</button>
-        <div id="oma-ver">v${VERSION}</div>
+        <div id="oma-ver">v${VERSION}${gmRequest ? "" : " · HOT"}</div>
       </div>`;
     sidebar.append(panel);
 
@@ -965,12 +968,15 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   }
 
   async function reloadScript() {
+    if (!gmRequest) {
+      if (confirm("Обновление на лету недоступно в этом контексте (нет GM-доступа). Перезагрузить страницу?")) location.reload();
+      return;
+    }
     const btn = document.getElementById("oma-reload");
     if (btn) { btn.disabled = true; btn.textContent = "LOADING…"; }
     try {
-      if (typeof GM_xmlhttpRequest !== "function") throw new Error("нет доступа к сети из этого контекста");
       const source = await new Promise((resolve, reject) => {
-        GM_xmlhttpRequest({
+        gmRequest({
           method: "GET",
           url: `${SCRIPT_URL}?t=${Date.now()}`,
           timeout: 15000,
@@ -979,6 +985,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
           ontimeout: () => reject(new Error("timeout")),
         });
       });
+      if (!source.includes("==UserScript==")) throw new Error("ответ не похож на юзерскрипт");
       const remote = (source.match(/@version\s+([\w.-]+)/) || [])[1] || "?";
       if (remote === VERSION && !confirm(`Версия ${VERSION} уже установлена. Перезагрузить всё равно?`)) {
         if (btn) { btn.disabled = false; btn.textContent = "RELOAD FROM GITHUB"; }

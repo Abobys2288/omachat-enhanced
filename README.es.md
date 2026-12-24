@@ -4,7 +4,7 @@
 
 **Un potenciador de Tampermonkey para el chat de terminal [OmaChat](https://chat.omachat.workers.dev/).**
 
-[![version](https://img.shields.io/badge/version-1.2.13-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.14-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -36,7 +36,7 @@ OmaChat es un chat de terminal minimalista y solo texto alojado en un Cloudflare
 | 🔊 | **Texto a voz** | Un pequeño chip ▶ junto a cada mensaje lo lee en voz alta con la voz del navegador; otro clic detiene. |
 | ☺️ | **Selector de emojis** | Un botón ☺ junto a SEND abre una rejilla de 48 emojis; se insertan en el cursor. |
 | 🖼 | **Vista previa de imágenes** | Los mensajes con URL png/jpg/gif/webp muestran un botón «ver imagen»; la imagen carga al hacer clic vía GM_addElement (compatible con CSP, sin referrer). |
-| 🎄 | **Ambiente navideño** | Guirnalda parpadeante en la barra superior y nieve sobre el chat; se alterna en el panel, activado por defecto en diciembre. |
+| 🎄 | **Ambiente navideño** | Guirnaldas parpadeantes en la barra superior y el compositor, nieve en tres capas, esquinas escarchadas, estrellas titilantes, logo decorado y cuenta atrás en vivo en el panel; se alterna en el panel, activado por defecto en diciembre. |
 | 🔄 | **Autoactualización** | `@updateURL` descarga nuevas versiones desde este repo; el panel también tiene `RELOAD FROM GITHUB` para intentar un intercambio en caliente (`eval`, luego `GM_addElement` si el CSP lo bloquea), con vuelta atrás a recargar la página. |
 | 📱 | **Diseño móvil** | En pantallas estrechas la barra lateral se convierte en un cajón deslizante (botón ☰), y el chat usa todo el ancho del teléfono. |
 

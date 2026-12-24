@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OmaChat Enhanced
 // @namespace    omachat.tools
-// @version      1.2.13
+// @version      1.2.14
 // @description  Уведомления об упоминаниях, темы, сохранение истории, поиск, автодополнение ников, цитирование, статистика, перевод и игнор-лист для OmaChat
 // @license      MIT
 // @match        *://chat.omachat.workers.dev/*
@@ -18,7 +18,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.13";
+  const VERSION = "1.2.14";
   const SCRIPT_URL = "https://raw.githubusercontent.com/Abobys2288/omachat-enhanced/main/omachat-enhanced.user.js";
 
   // горячая перезагрузка: прибираем предыдущий экземпляр, если он жил в этой вкладке
@@ -621,13 +621,31 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   #transcript{font-size:12px}
 }
 .topbar{position:relative}
-#oma-garland{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:space-evenly;pointer-events:none;z-index:2}
-#oma-garland span{width:4px;height:4px;border-radius:50%;background:hsl(var(--hue) 90% 60%);box-shadow:0 0 6px hsl(var(--hue) 90% 60%);animation:oma-blink 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * -0.13s)}
-@keyframes oma-blink{0%,100%{opacity:.25}50%{opacity:1}}
+#composer{position:relative}
+#oma-garland,#oma-garland2{position:absolute;left:0;right:0;display:flex;justify-content:space-evenly;pointer-events:none;z-index:2}
+#oma-garland{bottom:-3px}
+#oma-garland2{top:-3px}
+#oma-garland::before,#oma-garland2::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(170,210,255,.4) 12%,rgba(170,210,255,.4) 88%,transparent)}
+#oma-garland span,#oma-garland2 span{position:relative;border-radius:50%;background:hsl(var(--hue) 92% 62%);box-shadow:0 0 7px 1px hsl(var(--hue) 92% 62% / .8);animation:oma-blink 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * -0.11s)}
+#oma-garland span{width:6px;height:6px}
+#oma-garland2 span{width:5px;height:5px;animation-duration:1.9s;animation-delay:calc(var(--i) * -0.17s)}
+@keyframes oma-blink{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
 #oma-snow{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
-#oma-snow span{position:absolute;top:-5vh;color:#cfe8ff;animation-name:oma-fall;animation-timing-function:linear;animation-iteration-count:infinite}
-@keyframes oma-fall{from{transform:translateY(-5vh) rotate(0deg)}to{transform:translateY(110vh) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#oma-snow span,#oma-garland span{animation:none}}
+#oma-snow .oma-fall{position:absolute;top:-10vh;animation:oma-fall linear infinite;will-change:transform}
+#oma-snow .oma-flake{display:block;color:#d7ecff;line-height:1;text-shadow:0 0 6px rgba(190,225,255,.55);animation:oma-sway ease-in-out infinite alternate;will-change:transform}
+#oma-snow .oma-far{filter:blur(.3px)}
+#oma-snow .oma-near{filter:blur(.7px)}
+@keyframes oma-fall{from{transform:translateY(0)}to{transform:translateY(122vh)}}
+@keyframes oma-sway{from{transform:translateX(calc(var(--sway) * -1)) rotate(calc(var(--spin) * -1))}to{transform:translateX(var(--sway)) rotate(var(--spin))}}
+#oma-stars{position:fixed;inset:0;pointer-events:none;z-index:58;overflow:hidden}
+#oma-stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:#eaf5ff;box-shadow:0 0 6px #a9d6ff;animation:oma-twinkle ease-in-out infinite}
+#oma-stars span.oma-star-big{width:3px;height:3px;box-shadow:0 0 9px #d6ecff}
+@keyframes oma-twinkle{0%,100%{opacity:.06;transform:scale(.6)}50%{opacity:.75;transform:scale(1.3)}}
+#oma-frost{position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(120% 65% at 50% -12%,rgba(200,232,255,.16),transparent 55%),radial-gradient(38% 30% at 0 0,rgba(220,242,255,.22),transparent 70%),radial-gradient(38% 30% at 100% 0,rgba(220,242,255,.22),transparent 70%),radial-gradient(42% 34% at 0 100%,rgba(190,225,255,.18),transparent 72%),radial-gradient(42% 34% at 100% 100%,rgba(190,225,255,.18),transparent 72%)}
+body.oma-festive .topbar strong::after{content:" 🎄";display:inline-block;font-size:13px;animation:oma-tree 2.4s ease-in-out infinite}
+@keyframes oma-tree{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.oma-countdown{font-size:9px;letter-spacing:.06em;opacity:.85;padding:5px 4px;border:1px dashed rgba(127,127,127,.45);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){#oma-snow .oma-fall,#oma-snow .oma-flake,#oma-garland span,#oma-garland2 span,#oma-stars span,body.oma-festive .topbar strong::after{animation:none}#oma-stars{display:none}}
 `;
 
   // У сайта строгая CSP (default-src 'nonce-...' 'self'), из-за которой
@@ -715,6 +733,7 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
           <div id="oma-stats" class="oma-stats"></div>
         </div>
         <label class="oma-check"><input type="checkbox" id="oma-festive"> NEW YEAR VIBE</label>
+        <div id="oma-countdown" class="oma-countdown"></div>
         <div class="oma-row">
           <button id="oma-export-txt" type="button">LOG .TXT</button>
           <button id="oma-export-json" type="button">LOG .JSON</button>
@@ -1019,38 +1038,127 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
   /* ========================= НОВОГОДНИЙ ВАЙБ ======================== */
 
   let festiveApply = () => {};
+  let festiveTimer = null;
+  const FESTIVE_HUES = [0, 38, 128, 205, 285, 330];
 
-  function setupFestive() {
+  function makeGarland(id, count, offset) {
     const garland = document.createElement("div");
-    garland.id = "oma-garland";
-    for (let i = 0; i < 24; i++) {
+    garland.id = id;
+    garland.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < count; i++) {
       const bulb = document.createElement("span");
       bulb.style.setProperty("--i", i);
-      bulb.style.setProperty("--hue", `${(i * 47) % 360}`);
+      bulb.style.setProperty("--hue", String(FESTIVE_HUES[(i + offset) % FESTIVE_HUES.length]));
       garland.append(bulb);
     }
-    document.querySelector(".topbar")?.append(garland);
+    return garland;
+  }
 
+  function buildSnowLayer() {
     const snow = document.createElement("div");
     snow.id = "oma-snow";
     snow.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 36; i++) {
+    const glyphs = ["❄", "❅", "❆", "✻"];
+    for (let i = 0; i < 72; i++) {
+      const r = Math.random();
+      let size, duration, opacity, cls;
+      if (r < 0.4) {
+        size = 6 + Math.random() * 4; duration = 11 + Math.random() * 9; opacity = 0.2 + Math.random() * 0.22; cls = "oma-far";
+      } else if (r < 0.75) {
+        size = 10 + Math.random() * 5; duration = 7 + Math.random() * 6; opacity = 0.32 + Math.random() * 0.28; cls = "";
+      } else {
+        size = 16 + Math.random() * 8; duration = 4.5 + Math.random() * 4; opacity = 0.45 + Math.random() * 0.3; cls = "oma-near";
+      }
+      const fall = document.createElement("span");
+      fall.className = "oma-fall";
+      fall.style.left = `${Math.random() * 100}%`;
+      fall.style.animationDuration = `${duration}s`;
+      fall.style.animationDelay = `${-Math.random() * 20}s`;
       const flake = document.createElement("span");
-      flake.textContent = ["❄", "❅", "❆"][i % 3];
-      flake.style.left = `${Math.random() * 100}%`;
-      flake.style.fontSize = `${8 + Math.random() * 8}px`;
-      flake.style.opacity = String(0.25 + Math.random() * 0.5);
-      flake.style.animationDuration = `${6 + Math.random() * 8}s`;
-      flake.style.animationDelay = `${-Math.random() * 10}s`;
-      snow.append(flake);
+      flake.className = `oma-flake ${cls}`;
+      flake.textContent = glyphs[i % glyphs.length];
+      flake.style.fontSize = `${size.toFixed(1)}px`;
+      flake.style.opacity = opacity.toFixed(2);
+      flake.style.setProperty("--sway", `${(8 + Math.random() * 26).toFixed(0)}px`);
+      flake.style.setProperty("--spin", `${((Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 260)).toFixed(0)}deg`);
+      flake.style.animationDuration = `${(2.4 + Math.random() * 3.6).toFixed(2)}s`;
+      flake.style.animationDelay = `${(-Math.random() * 4).toFixed(2)}s`;
+      fall.append(flake);
+      snow.append(fall);
     }
+    return snow;
+  }
+
+  function buildStarsLayer() {
+    const stars = document.createElement("div");
+    stars.id = "oma-stars";
+    stars.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 24; i++) {
+      const star = document.createElement("span");
+      if (i % 5 === 0) star.className = "oma-star-big";
+      star.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+      star.style.top = `${(Math.random() * 100).toFixed(1)}%`;
+      star.style.animationDuration = `${(2 + Math.random() * 3.5).toFixed(2)}s`;
+      star.style.animationDelay = `${(-Math.random() * 5).toFixed(2)}s`;
+      stars.append(star);
+    }
+    return stars;
+  }
+
+  function fmtCountdown(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return `${d > 0 ? `${d}д ` : ""}${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function startCountdown() {
+    const el = document.getElementById("oma-countdown");
+    if (!el) return;
+    const tick = () => {
+      const now = new Date();
+      if (now.getMonth() === 0 && now.getDate() === 1) {
+        el.textContent = "🎉 С Новым годом!";
+        return;
+      }
+      const next = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+      el.textContent = `🎄 до Нового года: ${fmtCountdown(next - now)}`;
+    };
+    tick();
+    clearInterval(festiveTimer);
+    festiveTimer = setInterval(tick, 1000);
+  }
+
+  function setupFestive() {
+    const garland = makeGarland("oma-garland", 28, 0);
+    document.querySelector(".topbar")?.append(garland);
+
+    const garland2 = makeGarland("oma-garland2", 18, 2);
+    document.getElementById("composer")?.append(garland2);
+
+    const snow = buildSnowLayer();
     document.body.append(snow);
 
+    const stars = buildStarsLayer();
+    document.body.append(stars);
+
+    const frost = document.createElement("div");
+    frost.id = "oma-frost";
+    frost.setAttribute("aria-hidden", "true");
+    document.body.append(frost);
+
     festiveApply = () => {
-      garland.style.display = cfg.festive ? "" : "none";
-      snow.style.display = cfg.festive ? "" : "none";
+      const show = !!cfg.festive;
+      for (const el of [garland, garland2, snow, stars, frost]) el.style.display = show ? "" : "none";
+      const cd = document.getElementById("oma-countdown");
+      if (cd) cd.style.display = show ? "" : "none";
+      document.body.classList.toggle("oma-festive", show);
     };
     festiveApply();
+    startCountdown();
   }
 
   /* ===================== ОЗВУЧКА СООБЩЕНИЙ (TTS) ===================== */
@@ -1232,8 +1340,9 @@ ${p.light ? `${s} #users li{filter:brightness(.55) saturate(1.5)}` : ""}
     abort.abort();
     try { window.speechSynthesis?.cancel(); } catch {}
     transcriptObserver?.disconnect();
-    document.body.classList.remove("oma-side-open");
-    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-snow", "oma-emoji-btn", "oma-emoji-pop"]) document.getElementById(id)?.remove();
+    document.body.classList.remove("oma-side-open", "oma-festive");
+    clearInterval(festiveTimer);
+    for (const id of ["oma-panel", "oma-menu", "oma-backdrop", "oma-jump", "oma-garland", "oma-garland2", "oma-snow", "oma-stars", "oma-frost", "oma-emoji-btn", "oma-emoji-pop"]) document.getElementById(id)?.remove();
     document.querySelectorAll(".oma-speak").forEach(el => el.remove());
     document.querySelectorAll(".oma-img").forEach(el => el.remove());
     document.querySelectorAll(".oma-translation").forEach(el => el.remove());

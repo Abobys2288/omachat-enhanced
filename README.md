@@ -4,7 +4,7 @@
 
 **A Tampermonkey power-up for the [OmaChat](https://chat.omachat.workers.dev/) terminal chat.**
 
-[![version](https://img.shields.io/badge/version-1.2.13-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.14-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -46,7 +46,7 @@ OmaChat is a minimal, text-only terminal chat living on a Cloudflare Worker. It 
 | 🔊 | **Text-to-speech** | A tiny ▶ chip next to every message reads it aloud with the browser's built-in voice; click again to stop. |
 | ☺️ | **Emoji picker** | A ☺ button next to SEND opens a 48-emoji grid; picks are inserted at the caret. |
 | 🖼 | **Image link preview** | Messages with a png/jpg/gif/webp URL get a "show image" button; the picture loads on click via GM_addElement (CSP-safe, no referrer). |
-| 🎄 | **New Year vibe** | Blinking garland on the topbar and a snowfall overlay; toggle in the panel, on by default in December. |
+| 🎄 | **New Year vibe** | Twinkling garlands on the topbar and composer, three layers of drifting snow, frosty screen corners, twinkling stars, a decorated logo and a live countdown in the panel; toggle in the panel, on by default in December. |
 | 🔄 | **Self-updating** | `@updateURL` pulls new builds straight from this repo; the panel also has `RELOAD FROM GITHUB` to try a hot-swap in place (`eval`, then `GM_addElement` if the browser CSP blocks it), falling back to a page reload. |
 | 📱 | **Mobile layout** | On narrow screens the sidebar becomes a slide-over drawer (☰ button), so the chat gets the full phone width. |
 

@@ -4,7 +4,7 @@
 
 **基于 Tampermonkey 的 [OmaChat](https://chat.omachat.workers.dev/) 终端聊天增强脚本。**
 
-[![version](https://img.shields.io/badge/version-1.2.13-brightgreen?style=flat-square)](#)
+[![version](https://img.shields.io/badge/version-1.2.14-brightgreen?style=flat-square)](#)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![platform](https://img.shields.io/badge/Tampermonkey-userscript-black?style=flat-square)](https://www.tampermonkey.net/)
 [![browsers](https://img.shields.io/badge/Firefox%20%7C%20Chromium-supported-orange?style=flat-square)](#)
@@ -36,7 +36,7 @@ OmaChat 是一个运行在 Cloudflare Worker 上的极简纯文字终端聊天�
 | 🔊 | **语音朗读** | 每条消息旁的 ▶ 小按钮用浏览器内置语音朗读；再次点击停止。 |
 | ☺️ | **表情选择器** | SEND 旁边的 ☺ 按钮打开 48 个表情的网格，插入到光标处。 |
 | 🖼 | **图片链接预览** | 含 png/jpg/gif/webp 链接的消息会出现「查看图片」按钮，点击后经 GM_addElement 加载（绕过 CSP，不带 referrer）。 |
-| 🎄 | **新年氛围** | 顶栏闪烁彩灯和飘雪效果；可在面板开关，12 月默认开启。 |
+| 🎄 | **新年氛围** | 顶栏和输入框上的闪烁彩灯、三层飘雪、屏幕四角冰霜、闪烁星光、带装饰的 logo，以及面板里的新年实时倒计时；可在面板开关，12 月默认开启。 |
 | 🔄 | **自动更新** | `@updateURL` 从本仓库拉取新版本；面板里还有 `RELOAD FROM GITHUB` 按钮尝试热替换（先 `eval`，被 CSP 拦截时改用 `GM_addElement`），失败则回退到刷新页面。 |
 | 📱 | **移动端布局** | 窄屏时侧栏变成抽屉（☰ 按钮），聊天占满手机全宽。 |
 
